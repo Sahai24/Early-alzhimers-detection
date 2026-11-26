@@ -1,0 +1,9 @@
+data/
+notebooks/
+reports/
+scripts/
+.venv/
+__pycache__/
+*.db
+.git/
+.env

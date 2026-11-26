@@ -1,0 +1,17 @@
+services:
+  alz-llm:
+    build: .
+    image: alz-detection-llm
+    ports:
+      - "8003:8003"
+    environment:
+      # Put GEMINI_API_KEY in a local .env file (git/docker-ignored) or export it in your shell
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?set GEMINI_API_KEY}
+      LLM_MODEL: ${LLM_MODEL:-gemini-3.1-flash-lite}
+    volumes:
+      # Keep saved predictions across container restarts
+      - alz-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  alz-data:

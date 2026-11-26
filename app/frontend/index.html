@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroGuard - Alzheimer's Diagnostic & XAI Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-brain-circuit brain-icon"></i>
+                <h2>Neuro<span>Guard</span></h2>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="diagnostic-tab">
+                    <i class="fa-solid fa-stethoscope"></i> Diagnostic Tool
+                </button>
+                <button class="nav-btn" data-tab="dictionary-tab">
+                    <i class="fa-solid fa-book-medical"></i> Biomarker Index
+                </button>
+                <button class="nav-btn" data-tab="records-tab" id="nav-records-btn">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Patient Records
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p>Version 1.0.0 (XGBoost)</p>
+                <div class="tech-tag">Explainable AI (SHAP)</div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-bar">
+                <div class="header-title">
+                    <h1 id="page-title">Diagnostic Tool</h1>
+                    <p id="page-subtitle">Blood-based biomarkers screening using machine learning</p>
+                </div>
+                <div class="server-status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">XGBoost Engine Online</span>
+                </div>
+            </header>
+
+            <!-- TAB 1: DIAGNOSTIC TOOL -->
+            <section id="diagnostic-tab" class="tab-content active">
+                <div class="split-layout">
+                    <!-- Left: Biomarker Entry Form -->
+                    <div class="card form-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-id-card"></i> Patient Profiling</h3>
+                            <div class="preset-selector">
+                                <label for="preset-load">Load Demo Preset:</label>
+                                <select id="preset-load">
+                                    <option value="" selected>-- Custom Entry --</option>
+                                    <option value="CN">Cognitively Normal (CN)</option>
+                                    <option value="MCI">Mild Cognitive Impairment (MCI)</option>
+                                    <option value="AD">Alzheimer's Disease (AD)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Demographics Panel -->
+                        <div class="demographics-grid">
+                            <div class="input-group">
+                                <label for="patient-name">Patient Name</label>
+                                <input type="text" id="patient-name" placeholder="Enter name or ID" value="Jane Doe">
+                            </div>
+                            <div class="input-group">
+                                <label for="patient-age">Age</label>
+                                <input type="number" id="patient-age" min="18" max="120" value="68">
+                            </div>
+                        </div>
+
+                        <div class="card-header" style="margin-top: 1.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                            <h3><i class="fa-solid fa-droplet"></i> Blood Biomarker Panels</h3>
+                            <span class="biomarker-count">5 key metrics</span>
+                        </div>
+
+                        <!-- Dynamic Biomarker Form List -->
+                        <form id="diagnostic-form" class="biomarker-form">
+                            <div id="biomarkers-container" class="biomarkers-list-grid">
+                                <!-- Generated Dynamically by JS -->
+                                <div class="loading-spin">
+                                    <i class="fa-solid fa-circle-notch fa-spin"></i> Loading biomarker config...
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" id="reset-form-btn" class="btn btn-secondary">
+                                    <i class="fa-solid fa-arrow-rotate-left"></i> Clear values
+                                </button>
+                                <button type="submit" id="submit-btn" class="btn btn-primary">
+                                    <i class="fa-solid fa-microchip"></i> Run Diagnostics
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Right: Results & Explainable AI (XAI) -->
+                    <div class="right-column">
+                        <!-- Diagnostic Results Panel -->
+                        <div class="card result-card" id="result-placeholder">
+                            <div class="placeholder-content">
+                                <i class="fa-solid fa-heart-pulse heartbeat-icon"></i>
+                                <h3>Awaiting Biomarker Submission</h3>
+                                <p>Adjust inputs and click "Run Diagnostics" to view classification probability outputs and XAI explanations.</p>
+                            </div>
+                        </div>
+
+                        <div class="card result-card hidden" id="result-panel">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-square-poll-vertical"></i> Classification Summary</h3>
+                                <span id="result-timestamp" class="timestamp-tag">15:42:00</span>
+                            </div>
+
+                            <!-- Diagnosis Header Gauge -->
+                            <div class="result-summary-box">
+                                <div class="diagnosis-badge" id="diagnosis-text">MCI</div>
+                                <div class="diagnosis-desc" id="diagnosis-subtext">Early Stage Cognitive Decline</div>
+                            </div>
+
+                            <!-- Probabilities Bars -->
+                            <div class="metric-section">
+                                <h4>Diagnostic Probability Distrubution</h4>
+                                <div class="prob-row">
+                                    <div class="prob-label">Cognitively Normal (CN)</div>
+                                    <div class="prob-bar-wrapper">
+                                        <div class="prob-bar" id="bar-cn" style="width: 0%"></div>
+                                    </div>
+                                    <div class="prob-val" id="val-cn">0.0%</div>
+                                </div>
+                                <div class="prob-row">
+                                    <div class="prob-label">Mild Cognitive Impairment (MCI)</div>
+                                    <div class="prob-bar-wrapper">
+                                        <div class="prob-bar" id="bar-mci" style="width: 0%"></div>
+                                    </div>
+                                    <div class="prob-val" id="val-mci">0.0%</div>
+                                </div>
+                                <div class="prob-row">
+                                    <div class="prob-label">Alzheimer's Disease (AD)</div>
+                                    <div class="prob-bar-wrapper">
+                                        <div class="prob-bar" id="bar-ad" style="width: 0%"></div>
+                                    </div>
+                                    <div class="prob-val" id="val-ad">0.0%</div>
+                                </div>
+                            </div>
+
+                            <!-- Patient vs Database Ranges -->
+                            <div class="metric-section range-section">
+                                <h4><i class="fa-solid fa-ruler-horizontal"></i> Where this patient sits in the database</h4>
+                                <div class="range-legend">
+                                    <span><i class="lg lg-CN"></i> Normal (CN)</span>
+                                    <span><i class="lg lg-MCI"></i> Mild (MCI)</span>
+                                    <span><i class="lg lg-AD"></i> Alzheimer's (AD)</span>
+                                    <span class="lg-note">light band = middle 90% &middot; dark box = middle 50% &middot; tick = median</span>
+                                </div>
+                                <div id="range-charts"></div>
+                            </div>
+
+                            <!-- Explainable AI (XAI) Panel -->
+                            <div class="xai-section">
+                                <div class="xai-header">
+                                    <h4><i class="fa-solid fa-chart-bar"></i> Explainable AI: Feature Contributions</h4>
+                                    <div class="xai-class-selector">
+                                        <label for="xai-class-view">Explain for class:</label>
+                                        <select id="xai-class-view">
+                                            <option value="CN">CN</option>
+                                            <option value="MCI">MCI</option>
+                                            <option value="AD">AD</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <p class="xai-subtitle">Positive values (coral red) increase probability; negative values (teal green) decrease it. Values indicate XGBoost margin contributions.</p>
+                                
+                                <div class="xai-charts-grid">
+                                    <!-- Positive Drivers -->
+                                    <div class="xai-chart-column">
+                                        <h5 class="positive-title"><i class="fa-solid fa-circle-chevron-up"></i> Top Increasing Factors</h5>
+                                        <div id="positive-contributions-list" class="contributions-list">
+                                            <!-- Generated dynamically -->
+                                        </div>
+                                    </div>
+                                    <!-- Negative Drivers -->
+                                    <div class="xai-chart-column">
+                                        <h5 class="negative-title"><i class="fa-solid fa-circle-chevron-down"></i> Top Decreasing Factors</h5>
+                                        <div id="negative-contributions-list" class="contributions-list">
+                                            <!-- Generated dynamically -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: BIOMARKER INDEX -->
+            <section id="dictionary-tab" class="tab-content">
+                <div class="card dictionary-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-book-medical"></i> Biomarker Reference Dictionary</h3>
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="biomarker-search" placeholder="Search biomarkers (e.g. ptau, amyloid)...">
+                        </div>
+                    </div>
+                    
+                    <div class="dict-filters">
+                        <button class="dict-filter active" data-dict-category="all">All Domains</button>
+                        <button class="dict-filter" data-dict-category="Amyloid/Tau Pathology">Amyloid/Tau Pathology</button>
+                        <button class="dict-filter" data-dict-category="Neurodegeneration & Synaptic Injury">Neurodegeneration & Synapses</button>
+                    </div>
+
+                    <div class="dictionary-grid" id="dictionary-grid">
+                        <!-- Generated Dynamically by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: PATIENT RECORDS -->
+            <section id="records-tab" class="tab-content">
+                <div class="card history-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-clock-rotate-left"></i> Clinical Prediction Registry</h3>
+                        <span class="db-details"><i class="fa-solid fa-database"></i> SQLite: predictions.db</span>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="records-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Patient Name</th>
+                                    <th>Age</th>
+                                    <th>Diagnosed Stage</th>
+                                    <th>CN Prob.</th>
+                                    <th>MCI Prob.</th>
+                                    <th>AD Prob.</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="records-tbody">
+                                <!-- Generated Dynamically by JS -->
+                                <tr>
+                                    <td colspan="8" class="empty-table-state">
+                                        <i class="fa-solid fa-folder-open"></i> Loading records history...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+Logistic Regression 0.95 0.9444
+Decision Tree 0.8705 0.8578
+Random Forest 0.9295 0.9229
+SVM (RBF) 0.947 0.9407
+Gradient Boosting 0.9385 0.9333
+LightGBM 0.942 0.9364
+XGBoost (tuned) 0.943 0.938
+Hybrid: Soft Voting (XGB+LR+SVM) 0.951 0.9457
+Hybrid: Stacking (XGB+LGBM+RF+SVM+MLP -> LR) 0.9465 0.9407
+CV Logistic Regression [0.9438621416045354, 0.003466204152827492]
+CV Decision Tree [0.8539218375137902, 0.004514828194901396]
+CV Random Forest [0.928308885512697, 0.005216072498403211]
+CV SVM (RBF) [0.9433332006410223, 0.004719259800003321]
+CV Gradient Boosting [0.9359408000647498, 0.005668865729173819]
+CV LightGBM [0.9385416910270369, 0.004567968062199777]
+CV XGBoost (tuned) [0.9429494492901253, 0.004682172571429161]
+CV Hybrid: Soft Voting (XGB+LR+SVM) [0.9462967619045417, 0.004649777008976917]
+CV Hybrid: Stacking (XGB+LGBM+RF+SVM+MLP -> LR) [0.9445386948822451, 0.005113273211314335]
+sweep {'severity_sd_scale': 1.0, 'effect_scale': 0.55, 'Logistic Regression': 0.7416472777984312, 'XGBoost (tuned)': 0.7321521795392787, 'Hybrid: Stacking (XGB+LGBM+RF+SVM+MLP -> LR)': 0.7416152564400261}
+sweep {'severity_sd_scale': 1.0, 'effect_scale': 1.0, 'Logistic Regression': 0.8195566469233461, 'XGBoost (tuned)': 0.8142024008119956, 'Hybrid: Stacking (XGB+LGBM+RF+SVM+MLP -> LR)': 0.8185485452954643}
+sweep {'severity_sd_scale': 0.7, 'effect_scale': 1.0, 'Logistic Regression': 0.8955719554732205, 'XGBoost (tuned)': 0.8865346680715245, 'Hybrid: Stacking (XGB+LGBM+RF+SVM+MLP -> LR)': 0.8932631847763282}
+sweep {'severity_sd_scale': 0.5, 'effect_scale': 0.8, 'Logistic Regression': 0.912383819260798, 'XGBoost (tuned)': 0.9013512621980384, 'Hybrid: Stacking (XGB+LGBM+RF+SVM+MLP -> LR)': 0.9076078039896878}
+sweep {'severity_sd_scale': 0.5, 'effect_scale': 1.0, 'Logistic Regression': 0.944411215169633, 'XGBoost (tuned)': 0.9379558827776248, 'Hybrid: Stacking (XGB+LGBM+RF+SVM+MLP -> LR)': 0.9407404808919502}
+sweep {'severity_sd_scale': 0.35, 'effect_scale': 1.0, 'Logistic Regression': 0.9697506875923985, 'XGBoost (tuned)': 0.965923925443504, 'Hybrid: Stacking (XGB+LGBM+RF+SVM+MLP -> LR)': 0.9722515937565429}
+done

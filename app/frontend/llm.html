@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Explanation - NeuroScan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #070B13; --bg-side: #0C111C; --card: rgba(18,25,41,.65); --border: rgba(255,255,255,.07);
+  --text: #F3F4F6; --text2: #9CA3AF; --muted: #6B7280;
+  --primary: #00D2C4; --accent: #0088CC; --success: #05D59E; --danger: #FF5A70; --warn: #FFAD33;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background: radial-gradient(1200px 600px at 80% -10%, rgba(0,136,204,.12), transparent), var(--bg);
+  color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; min-height:100vh; letter-spacing:-.01em; }
+a { color: var(--primary); text-decoration:none; }
+a:hover { text-decoration:underline; }
+
+.topbar { display:flex; align-items:center; justify-content:space-between; padding:16px 28px;
+  border-bottom:1px solid var(--border); background:rgba(12,17,28,.8); backdrop-filter:blur(10px); position:sticky; top:0; z-index:5; }
+.brand { font-family:'Outfit'; font-weight:700; font-size:1.3rem; }
+.brand span { color:var(--primary); }
+.badge { font-size:.72rem; padding:3px 10px; border-radius:99px; border:1px solid var(--border); color:var(--text2); margin-left:10px; }
+
+.layout { display:grid; grid-template-columns:320px 1fr; gap:20px; padding:24px 28px; max-width:1400px; margin:0 auto; }
+@media (max-width: 900px) { .layout { grid-template-columns:1fr; padding:16px; } }
+
+.card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:0 8px 32px rgba(0,0,0,.37); }
+.card h3 { font-family:'Outfit'; font-size:1rem; font-weight:600; margin-bottom:12px; }
+.sub { font-size:.8rem; color:var(--muted); }
+
+/* patient list */
+.search { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,.04);
+  color:var(--text); font:inherit; margin-bottom:12px; outline:none; }
+.search:focus { border-color:var(--primary); }
+.plist { display:flex; flex-direction:column; gap:8px; max-height:calc(100vh - 220px); overflow-y:auto; }
+.pitem { padding:12px; border-radius:12px; border:1px solid var(--border); background:rgba(255,255,255,.02); cursor:pointer; transition:.2s; }
+.pitem:hover { background:rgba(255,255,255,.05); }
+.pitem.active { border-color:var(--primary); background:rgba(0,210,196,.08); }
+.pitem .row1 { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.pitem .name { font-weight:600; font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pitem .meta { font-size:.75rem; color:var(--muted); margin-top:4px; }
+.tag { font-size:.7rem; font-weight:700; padding:2px 9px; border-radius:99px; }
+.tag.CN { color:var(--success); background:rgba(5,213,158,.12); }
+.tag.MCI { color:var(--warn); background:rgba(255,173,51,.12); }
+.tag.AD { color:var(--danger); background:rgba(255,90,112,.12); }
+
+/* main */
+.main { display:flex; flex-direction:column; gap:20px; min-width:0; }
+.empty { text-align:center; padding:60px 20px; color:var(--text2); }
+.empty .big { font-size:2.4rem; margin-bottom:8px; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+@media (max-width: 1100px) { .grid2 { grid-template-columns:1fr; } }
+
+.hero { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.hero h2 { font-family:'Outfit'; font-size:1.4rem; }
+.hero .tag { font-size:.85rem; padding:5px 14px; }
+
+.bar-row { margin:10px 0; }
+.bar-label { display:flex; justify-content:space-between; font-size:.82rem; color:var(--text2); margin-bottom:4px; }
+.bar-label b { color:var(--text); font-weight:600; }
+.track { height:8px; border-radius:99px; background:rgba(255,255,255,.06); overflow:hidden; }
+.fill { height:100%; border-radius:99px; transition:width .6s cubic-bezier(.4,0,.2,1); }
+.fill.CN { background:var(--success); } .fill.MCI { background:var(--warn); } .fill.AD { background:var(--danger); }
+.fill.pos { background:var(--danger); } .fill.neg { background:var(--success); }
+
+/* report */
+.toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+.seg { display:inline-flex; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.seg button { background:none; border:none; color:var(--text2); padding:8px 14px; font:inherit; font-size:.85rem; cursor:pointer; }
+.seg button.on { background:rgba(0,210,196,.15); color:var(--primary); font-weight:600; }
+.btn { background:linear-gradient(135deg, var(--primary), var(--accent)); color:#041014; border:none; border-radius:10px;
+  padding:9px 18px; font:inherit; font-weight:700; font-size:.88rem; cursor:pointer; transition:.2s; }
+.btn:hover { filter:brightness(1.1); }
+.btn:disabled { opacity:.5; cursor:wait; }
+.btn.ghost { background:rgba(255,255,255,.05); color:var(--text); border:1px solid var(--border); font-weight:500; }
+.report { line-height:1.65; font-size:.93rem; min-height:80px; }
+.report h4 { font-family:'Outfit'; margin:14px 0 6px; font-size:1rem; color:var(--primary); }
+.report ul { padding-left:20px; margin:6px 0; }
+.report li { margin:4px 0; }
+.report p { margin:8px 0; }
+
+/* chat */
+.chat { display:flex; flex-direction:column; height:360px; }
+.chatlog { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding-right:4px; }
+.bubble { max-width:85%; padding:10px 14px; border-radius:14px; font-size:.9rem; line-height:1.55; white-space:pre-wrap; }
+.bubble.user { align-self:flex-end; background:linear-gradient(135deg, rgba(0,210,196,.25), rgba(0,136,204,.25)); border-bottom-right-radius:4px; }
+.bubble.bot { align-self:flex-start; background:rgba(255,255,255,.05); border-bottom-left-radius:4px; }
+.bubble.err { color:var(--danger); }
+.dots span { display:inline-block; width:6px; height:6px; margin:0 2px; border-radius:50%; background:var(--text2); animation:b 1s infinite; }
+.dots span:nth-child(2) { animation-delay:.15s; } .dots span:nth-child(3) { animation-delay:.3s; }
+@keyframes b { 0%,80%,100% { opacity:.3; transform:translateY(0); } 40% { opacity:1; transform:translateY(-4px); } }
+.chips { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+.chip { font-size:.78rem; padding:6px 12px; border-radius:99px; border:1px solid var(--border); background:rgba(255,255,255,.03); color:var(--text2); cursor:pointer; }
+.chip:hover { color:var(--primary); border-color:var(--primary); }
+.inputrow { display:flex; gap:8px; }
+.inputrow input { flex:1; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,.04); color:var(--text); font:inherit; outline:none; }
+.inputrow input:focus { border-color:var(--primary); }
+
+.disclaimer { font-size:.76rem; color:var(--muted); text-align:center; padding:6px 0 20px; }
+.skeleton { height:12px; border-radius:6px; margin:10px 0; background:linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.1), rgba(255,255,255,.04)); background-size:200% 100%; animation:sh 1.2s infinite; }
+@keyframes sh { to { background-position:-200% 0; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div><span class="brand">Neuro<span>Scan</span> AI</span><span class="badge">LLM explanation layer</span></div>
+  <a href="/">&larr; Back to diagnostic app</a>
+</div>
+
+<div class="layout">
+  <aside class="card">
+    <h3>Saved predictions</h3>
+    <input id="search" class="search" placeholder="Search by name or class...">
+    <div id="plist" class="plist"></div>
+  </aside>
+
+  <section class="main" id="main">
+    <div class="card empty"><div class="big">🧠</div>Select a saved prediction on the left to get an AI-written explanation.<div class="sub" style="margin-top:6px">No predictions yet? Run one in the main app first.</div></div>
+  </section>
+</div>
+<div class="disclaimer">The XGBoost model makes the prediction; the LLM only explains it. Research prototype trained on synthetic data - not medical advice.</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let records = [], current = null, audience = 'clinician', chat = [], meta = {};
+
+async function init() {
+  try { meta = (await (await fetch('/api/metadata')).json()).biomarkers || {}; } catch {}
+  try { records = await (await fetch('/api/history')).json(); } catch { records = []; }
+  renderList();
+}
+
+function renderList() {
+  const q = $('search').value.toLowerCase();
+  const rows = records.filter(r => (r.patient_name + ' ' + r.predicted_class).toLowerCase().includes(q));
+  $('plist').innerHTML = rows.map(r => `
+    <div class="pitem ${current && current.id === r.id ? 'active' : ''}" data-id="${r.id}">
+      <div class="row1"><span class="name">${esc(r.patient_name)}</span><span class="tag ${esc(r.predicted_class)}">${esc(r.predicted_class)}</span></div>
+      <div class="meta">#${r.id} · age ${r.patient_age} · ${esc(r.timestamp)}</div>
+    </div>`).join('') || '<div class="sub">No matching predictions.</div>';
+  document.querySelectorAll('.pitem').forEach(el => el.onclick = () => select(+el.dataset.id));
+}
+$('search').oninput = renderList;
+
+function select(id) {
+  current = records.find(r => r.id === id); chat = [];
+  renderList(); renderMain(); generate();
+}
+
+function topDrivers(r, k = 6) {
+  const c = r.contributions[r.predicted_class] || {};
+  return Object.entries(c).filter(([f]) => f !== '_bias')
+    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, k);
+}
+
+function renderMain() {
+  const r = current, drivers = topDrivers(r), maxAbs = Math.max(...drivers.map(d => Math.abs(d[1])), 1e-9);
+  const probs = ['CN','MCI','AD'].map(c => `
+    <div class="bar-row"><div class="bar-label"><span>${c}</span><b>${(r.probabilities[c]*100).toFixed(1)}%</b></div>
+    <div class="track"><div class="fill ${c}" style="width:${r.probabilities[c]*100}%"></div></div></div>`).join('');
+  const drv = drivers.map(([f, v]) => `
+    <div class="bar-row"><div class="bar-label"><span>${esc((meta[f] && meta[f].name) || f)}</span>
+    <b>${v >= 0 ? '+' : ''}${v.toFixed(2)}</b></div>
+    <div class="track"><div class="fill ${v >= 0 ? 'pos' : 'neg'}" style="width:${Math.abs(v)/maxAbs*100}%"></div></div></div>`).join('');
+
+  $('main').innerHTML = `
+    <div class="card hero"><div><h2>${esc(r.patient_name)}</h2><div class="sub">Record #${r.id} · age ${r.patient_age} · ${esc(r.timestamp)}</div></div>
+      <span class="tag ${esc(r.predicted_class)}">Predicted: ${esc(r.predicted_class)}</span></div>
+    <div class="grid2">
+      <div class="card"><h3>Class probabilities</h3>${probs}</div>
+      <div class="card"><h3>Top drivers of "${esc(r.predicted_class)}"</h3>${drv}
+        <div class="sub" style="margin-top:8px">Red pushes toward the prediction, green pushes away.</div></div>
+    </div>
+    <div class="card">
+      <h3>AI explanation</h3>
+      <div class="toolbar">
+        <div class="seg"><button id="aClin" class="${audience==='clinician'?'on':''}">Clinician</button>
+          <button id="aPat" class="${audience==='patient'?'on':''}">Patient-friendly</button></div>
+        <button class="btn" id="regen">Regenerate</button>
+        <button class="btn ghost" id="copy">Copy</button>
+      </div>
+      <div id="report" class="report"></div>
+    </div>
+    <div class="card">
+      <h3>Ask a follow-up</h3>
+      <div class="chips" id="chips">
+        <span class="chip">Why did the top biomarker matter?</span>
+        <span class="chip">What would make this result more certain?</span>
+        <span class="chip">What are this model's limitations?</span>
+      </div>
+      <div class="chat"><div class="chatlog" id="chatlog"></div>
+        <div class="inputrow" style="margin-top:10px"><input id="q" placeholder="Ask about this result..."><button class="btn" id="send">Ask</button></div></div>
+    </div>`;
+  $('aClin').onclick = () => setAudience('clinician');
+  $('aPat').onclick = () => setAudience('patient');
+  $('regen').onclick = generate;
+  $('copy').onclick = () => navigator.clipboard.writeText($('report').innerText).then(() => { $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy', 1500); });
+  $('send').onclick = () => send($('q').value);
+  $('q').onkeydown = e => { if (e.key === 'Enter') send($('q').value); };
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => send(c.textContent));
+}
+
+function setAudience(a) {
+  audience = a; $('aClin').classList.toggle('on', a === 'clinician'); $('aPat').classList.toggle('on', a === 'patient'); generate();
+}
+
+// minimal, safe markdown: escape first, then format
+function md(text) {
+  const lines = esc(text).split('\n'); let html = '', inList = false;
+  for (const l of lines) {
+    const fmt = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    if (/^\s*[-*•]\s+/.test(l)) { if (!inList) { html += '<ul>'; inList = true; } html += `<li>${fmt(l.replace(/^\s*[-*•]\s+/, ''))}</li>`; continue; }
+    if (inList) { html += '</ul>'; inList = false; }
+    if (/^#{1,4}\s+/.test(l)) html += `<h4>${fmt(l.replace(/^#{1,4}\s+/, ''))}</h4>`;
+    else if (l.trim()) html += `<p>${fmt(l)}</p>`;
+  }
+  return html + (inList ? '</ul>' : '');
+}
+
+async function post(url, body) {
+  const res = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || `Request failed (${res.status})`);
+  return data;
+}
+
+async function generate() {
+  const id = current.id, btn = $('regen');
+  btn.disabled = true;
+  $('report').innerHTML = '<div class="skeleton" style="width:90%"></div><div class="skeleton" style="width:75%"></div><div class="skeleton" style="width:85%"></div>';
+  try {
+    const d = await post('/api/llm/report', { record_id: id, audience });
+    if (current && current.id === id) $('report').innerHTML = md(d.report);
+  } catch (e) { if (current && current.id === id) $('report').innerHTML = `<p style="color:var(--danger)">${esc(e.message)}</p>`; }
+  if ($('regen')) $('regen').disabled = false;
+}
+
+function bubble(cls, html) {
+  const d = document.createElement('div'); d.className = 'bubble ' + cls; d.innerHTML = html;
+  $('chatlog').appendChild(d); $('chatlog').scrollTop = 1e9; return d;
+}
+
+async function send(text) {
+  text = (text || '').trim(); if (!text || !current) return;
+  $('q').value = ''; $('send').disabled = true; $('chips').style.display = 'none';
+  bubble('user', esc(text)); chat.push({ role:'user', content:text });
+  const typing = bubble('bot', '<span class="dots"><span></span><span></span><span></span></span>');
+  try {
+    const d = await post('/api/llm/chat', { record_id: current.id, messages: chat });
+    typing.innerHTML = esc(d.reply); chat.push({ role:'assistant', content:d.reply });
+  } catch (e) { typing.className = 'bubble bot err'; typing.textContent = e.message; chat.pop(); }
+  $('send').disabled = false; $('chatlog').scrollTop = 1e9;
+}
+
+init();
+</script>
+</body>
+</html>

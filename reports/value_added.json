@@ -1,0 +1,56 @@
+{
+  "cv": "5-fold x 3 repeats",
+  "metric": "macro_f1",
+  "baseline": "XGBoost (tuned)",
+  "baseline_mean": 0.94184327861456,
+  "models": {
+    "Logistic Regression": {
+      "mean_f1": 0.9436282116320189,
+      "delta": 0.0017849330174590783,
+      "ci95": [
+        0.0004201351981660797,
+        0.0034571757546187198
+      ],
+      "p_corrected": 0.3303161085761574,
+      "wins": 11,
+      "folds": 15,
+      "significant": false
+    },
+    "SVM (RBF)": {
+      "mean_f1": 0.9420723051898422,
+      "delta": 0.00022902657528237982,
+      "ci95": [
+        -0.0018492649357842211,
+        0.0023025356455140073
+      ],
+      "p_corrected": 0.9257818420987567,
+      "wins": 8,
+      "folds": 15,
+      "significant": false
+    },
+    "Soft Voting (XGB+LR+SVM)": {
+      "mean_f1": 0.9453550826555502,
+      "delta": 0.0035118040409902445,
+      "ci95": [
+        0.0019863609537955156,
+        0.005136062212954553
+      ],
+      "p_corrected": 0.07284096509107635,
+      "wins": 14,
+      "folds": 15,
+      "significant": false
+    },
+    "Stacking (XGB+LGBM+RF+SVM+MLP)": {
+      "mean_f1": 0.944071477533112,
+      "delta": 0.0022281989185520307,
+      "ci95": [
+        0.0010391582702353702,
+        0.003422494361903433
+      ],
+      "p_corrected": 0.1237235620900335,
+      "wins": 12,
+      "folds": 15,
+      "significant": false
+    }
+  }
+}
